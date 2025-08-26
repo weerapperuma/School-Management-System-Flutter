@@ -1,11 +1,13 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
+import 'providers/auth_provider.dart';
 import 'providers/student_provider.dart';
 import 'providers/attendance_provider.dart';
 import 'providers/grade_provider.dart';
-import 'routes/app_routes.dart';
+import 'screens/login_screen.dart';
 
 void main() {
+  print('main() - Starting app');
   runApp(const MyApp());
 }
 
@@ -14,8 +16,10 @@ class MyApp extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    print('MyApp - Building app with LoginScreen as home');
     return MultiProvider(
       providers: [
+        ChangeNotifierProvider(create: (_) => AuthProvider()),
         ChangeNotifierProvider(create: (_) => StudentProvider()),
         ChangeNotifierProvider(create: (_) => AttendanceProvider()),
         ChangeNotifierProvider(create: (_) => GradeProvider()),
@@ -50,8 +54,7 @@ class MyApp extends StatelessWidget {
             ),
           ),
         ),
-        initialRoute: AppRoutes.dashboard,
-        onGenerateRoute: AppRoutes.generateRoute,
+        home: const LoginScreen(),
         debugShowCheckedModeBanner: false,
       ),
     );

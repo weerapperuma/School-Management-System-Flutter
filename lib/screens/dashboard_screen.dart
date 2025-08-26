@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import '../providers/student_provider.dart';
+import '../providers/auth_provider.dart';
 import '../routes/app_routes.dart';
 import '../widgets/stat_card.dart';
 import '../widgets/quick_action_card.dart';
@@ -37,6 +38,47 @@ class _DashboardScreenState extends State<DashboardScreen> {
         backgroundColor: Theme.of(context).colorScheme.primary,
         foregroundColor: Colors.white,
         elevation: 0,
+        actions: [
+          Consumer<AuthProvider>(
+            builder: (context, authProvider, child) {
+              return PopupMenuButton<String>(
+                icon: const Icon(Icons.account_circle),
+                onSelected: (value) async {
+                  if (value == 'logout') {
+                    await authProvider.logout();
+                    if (mounted) {
+                      Navigator.pushReplacementNamed(context, AppRoutes.login);
+                    }
+                  }
+                },
+                itemBuilder: (context) => [
+                  PopupMenuItem(
+                    value: 'profile',
+                    child: Row(
+                      children: [
+                        const Icon(Icons.person),
+                        const SizedBox(width: 8),
+                        Text(
+                          'Welcome, ${authProvider.currentUser?.name ?? "User"}',
+                        ),
+                      ],
+                    ),
+                  ),
+                  const PopupMenuItem(
+                    value: 'logout',
+                    child: Row(
+                      children: [
+                        Icon(Icons.logout),
+                        SizedBox(width: 8),
+                        Text('Logout'),
+                      ],
+                    ),
+                  ),
+                ],
+              );
+            },
+          ),
+        ],
       ),
       body: RefreshIndicator(
         onRefresh: _loadStatistics,
@@ -81,19 +123,16 @@ class _DashboardScreenState extends State<DashboardScreen> {
                   ],
                 ),
               ),
-              
+
               const SizedBox(height: 24),
-              
+
               // Statistics Section
               const Text(
                 'Statistics',
-                style: TextStyle(
-                  fontSize: 20,
-                  fontWeight: FontWeight.bold,
-                ),
+                style: TextStyle(fontSize: 20, fontWeight: FontWeight.bold),
               ),
               const SizedBox(height: 16),
-              
+
               Row(
                 children: [
                   Expanded(
@@ -115,9 +154,9 @@ class _DashboardScreenState extends State<DashboardScreen> {
                   ),
                 ],
               ),
-              
+
               const SizedBox(height: 16),
-              
+
               Row(
                 children: [
                   Expanded(
@@ -139,19 +178,16 @@ class _DashboardScreenState extends State<DashboardScreen> {
                   ),
                 ],
               ),
-              
+
               const SizedBox(height: 32),
-              
+
               // Quick Actions Section
               const Text(
                 'Quick Actions',
-                style: TextStyle(
-                  fontSize: 20,
-                  fontWeight: FontWeight.bold,
-                ),
+                style: TextStyle(fontSize: 20, fontWeight: FontWeight.bold),
               ),
               const SizedBox(height: 16),
-              
+
               GridView.count(
                 shrinkWrap: true,
                 physics: const NeverScrollableScrollPhysics(),
@@ -163,19 +199,22 @@ class _DashboardScreenState extends State<DashboardScreen> {
                     title: 'Add Student',
                     icon: Icons.person_add,
                     color: Colors.green,
-                    onTap: () => Navigator.pushNamed(context, AppRoutes.addStudent),
+                    onTap: () =>
+                        Navigator.pushNamed(context, AppRoutes.addStudent),
                   ),
                   QuickActionCard(
                     title: 'View Students',
                     icon: Icons.people,
                     color: Colors.blue,
-                    onTap: () => Navigator.pushNamed(context, AppRoutes.studentList),
+                    onTap: () =>
+                        Navigator.pushNamed(context, AppRoutes.studentList),
                   ),
                   QuickActionCard(
                     title: 'Attendance',
                     icon: Icons.calendar_today,
                     color: Colors.orange,
-                    onTap: () => Navigator.pushNamed(context, AppRoutes.attendance),
+                    onTap: () =>
+                        Navigator.pushNamed(context, AppRoutes.attendance),
                   ),
                   QuickActionCard(
                     title: 'Grades',
@@ -187,13 +226,15 @@ class _DashboardScreenState extends State<DashboardScreen> {
                     title: 'Reports',
                     icon: Icons.assessment,
                     color: Colors.red,
-                    onTap: () => Navigator.pushNamed(context, AppRoutes.reports),
+                    onTap: () =>
+                        Navigator.pushNamed(context, AppRoutes.reports),
                   ),
                   QuickActionCard(
                     title: 'Settings',
                     icon: Icons.settings,
                     color: Colors.grey,
-                    onTap: () => Navigator.pushNamed(context, AppRoutes.settings),
+                    onTap: () =>
+                        Navigator.pushNamed(context, AppRoutes.settings),
                   ),
                 ],
               ),

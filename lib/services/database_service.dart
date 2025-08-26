@@ -3,6 +3,7 @@ import 'package:path/path.dart';
 import '../models/student.dart';
 import '../models/attendance.dart';
 import '../models/grade.dart';
+import '../models/user.dart';
 
 class DatabaseService {
   static final DatabaseService _instance = DatabaseService._internal();
@@ -27,6 +28,22 @@ class DatabaseService {
   }
 
   Future<void> _onCreate(Database db, int version) async {
+    // Users table
+    await db.execute('''
+      CREATE TABLE users(
+        id INTEGER PRIMARY KEY AUTOINCREMENT,
+        username TEXT UNIQUE NOT NULL,
+        email TEXT UNIQUE NOT NULL,
+        password TEXT NOT NULL,
+        role TEXT NOT NULL,
+        full_name TEXT NOT NULL,
+        is_active INTEGER NOT NULL DEFAULT 1,
+        last_login TEXT,
+        created_at TEXT,
+        updated_at TEXT
+      )
+    ''');
+
     // Students table
     await db.execute('''
       CREATE TABLE students(
@@ -81,6 +98,17 @@ class DatabaseService {
         FOREIGN KEY (student_id) REFERENCES students (id)
       )
     ''');
+
+    // Insert default admin user
+    await db.insert('users', {
+      'username': 'admin',
+      'email': 'admin@school.com',
+      'password': 'admin123', // In production, this should be hashed
+      'role': 'admin',
+      'full_name': 'System Administrator',
+      'is_active': 1,
+      'created_at': DateTime.now().toIso8601String(),
+    });
   }
 
   // Student operations
@@ -243,5 +271,64 @@ class DatabaseService {
       'male': maleStudents,
       'female': femaleStudents,
     };
+  }
+
+  // User authentication operations
+  Future<User?> authenticateUser(String username, String password) async {
+    final db = await database;
+    final List<Map<String, dynamic>> maps = await db.query(
+      'users',
+      where: 'username = ? AND password = ? AND is_active = 1',
+      whereArgs: [username, password],
+    );
+    
+    if (maps.isNotEmpty) {
+      final user = User.fromMap(maps.first);
+      
+      // Update last login
+      await db.update(
+        'users',
+        {'last_login': DateTime.now().toIso8601String()},
+        where: 'id = ?',
+        whereArgs: [user.id],
+      );
+      
+      return user;
+    }
+    return null;
+  }
+
+  Future<User?> getUserById(int id) async {
+    final db = await database;
+    final List<Map<String, dynamic>> maps = await db.query(
+      'users',
+      where: 'id = ?',
+      whereArgs: [id],
+    );
+    if (maps.isNotEmpty) {
+      return User.fromMap(maps.first);
+    }
+    return null;
+  }
+
+  Future<int> createUser(User user) async {
+    final db = await database;
+    return await db.insert('users', user.toMap());
+  }
+
+  Future<int> updateUser(User user) async {
+    final db = await database;
+    return await db.update(
+      'users',
+      user.toMap(),
+      where: 'id = ?',
+      whereArgs: [user.id],
+    );
+  }
+
+  Future<List<User>> getAllUsers() async {
+    final db = await database;
+    final List<Map<String, dynamic>> maps = await db.query('users');
+    return List.generate(maps.length, (i) => User.fromMap(maps[i]));
   }
 }

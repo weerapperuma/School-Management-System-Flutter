@@ -1,5 +1,8 @@
 import 'package:flutter/material.dart';
-import '../screens/dashboard_screen.dart';
+import '../screens/login_screen.dart';
+import '../screens/admin_dashboard_screen.dart';
+import '../screens/teacher_dashboard_screen.dart';
+import '../screens/student_dashboard_screen.dart';
 import '../screens/student_list_screen.dart';
 import '../screens/add_student_screen.dart';
 import '../screens/student_detail_screen.dart';
@@ -9,7 +12,10 @@ import '../screens/reports_screen.dart';
 import '../screens/settings_screen.dart';
 
 class AppRoutes {
-  static const String dashboard = '/';
+  static const String login = '/login';
+  static const String adminDashboard = '/admin-dashboard';
+  static const String teacherDashboard = '/teacher-dashboard';
+  static const String studentDashboard = '/student-dashboard';
   static const String studentList = '/students';
   static const String addStudent = '/add-student';
   static const String studentDetail = '/student-detail';
@@ -20,8 +26,17 @@ class AppRoutes {
 
   static Route<dynamic> generateRoute(RouteSettings routeSettings) {
     switch (routeSettings.name) {
-      case dashboard:
-        return MaterialPageRoute(builder: (_) => const DashboardScreen());
+      case login:
+        return MaterialPageRoute(builder: (_) => const LoginScreen());
+        
+      case adminDashboard:
+        return MaterialPageRoute(builder: (_) => const AdminDashboardScreen());
+        
+      case teacherDashboard:
+        return MaterialPageRoute(builder: (_) => const TeacherDashboardScreen());
+        
+      case studentDashboard:
+        return MaterialPageRoute(builder: (_) => const StudentDashboardScreen());
 
       case studentList:
         return MaterialPageRoute(builder: (_) => const StudentListScreen());
